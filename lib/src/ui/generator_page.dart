@@ -409,14 +409,31 @@ class _GeneratorPageState extends State<GeneratorPage> {
       appBar: AppBar(
         title: const Text('html2apk'),
         actions: [
-          Tooltip(
-            message: strings.t('switchLanguage'),
-            child: TextButton(
-              onPressed: busy
-                  ? null
-                  : () => L10n.toggleLanguage(context),
-              child: Text(strings.isChinese ? 'EN' : '中文'),
-            ),
+          PopupMenuButton<AppLanguage>(
+            icon: const Icon(Icons.language),
+            tooltip: strings.t('switchLanguage'),
+            enabled: !busy,
+            onSelected: (language) =>
+                L10n.setLanguage(context, language),
+            itemBuilder: (context) {
+              final current = L10n.of(context).language;
+              return [
+                for (final language in AppLanguage.values)
+                  PopupMenuItem<AppLanguage>(
+                    value: language,
+                    child: Row(
+                      children: [
+                        if (language == current)
+                          const Icon(Icons.check, size: 18)
+                        else
+                          const SizedBox(width: 18),
+                        const SizedBox(width: 8),
+                        Text(language.nativeName),
+                      ],
+                    ),
+                  ),
+              ];
+            },
           ),
           IconButton(
             icon: const Icon(Icons.add),

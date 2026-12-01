@@ -25,27 +25,38 @@ class Html2ApkApp extends StatelessWidget {
   Widget build(BuildContext context) {
     // L10n wraps MaterialApp, not just home: pushed routes and dialogs
     // are built by the Navigator above home, so wrapping only home would
-    // leave every sub-page on the system language.
+    // leave every sub-page on the system language. The Builder below
+    // reads the chosen language so MaterialApp's locale — and with it
+    // the text direction, e.g. RTL for Arabic — follows the selection.
     return L10n(
       prefs: prefs,
-      child: MaterialApp(
-        title: 'html2apk',
-        theme: ThemeData(
-          useMaterial3: true,
-          colorSchemeSeed: const Color(0xFF2196F3),
-        ),
-        darkTheme: ThemeData(
-          useMaterial3: true,
-          brightness: Brightness.dark,
-          colorSchemeSeed: const Color(0xFF2196F3),
-        ),
-        themeMode: ThemeMode.dark,
-        home: GeneratorPage(
-          actions: PlatformApkActions(),
-          savedApps: SavedAppsStore(prefs),
-          loadKey: () => loadOrCreateSigningKey(prefs),
-          replaceKey: (key) => replaceSigningKey(prefs, key),
-        ),
+      child: Builder(
+        builder: (context) {
+          final language = L10n.of(context).language;
+          return MaterialApp(
+            title: 'html2apk',
+            locale: Locale(language.name),
+            supportedLocales: AppLanguage.values.map(
+              (l) => Locale(l.name),
+            ),
+            theme: ThemeData(
+              useMaterial3: true,
+              colorSchemeSeed: const Color(0xFF2196F3),
+            ),
+            darkTheme: ThemeData(
+              useMaterial3: true,
+              brightness: Brightness.dark,
+              colorSchemeSeed: const Color(0xFF2196F3),
+            ),
+            themeMode: ThemeMode.dark,
+            home: GeneratorPage(
+              actions: PlatformApkActions(),
+              savedApps: SavedAppsStore(prefs),
+              loadKey: () => loadOrCreateSigningKey(prefs),
+              replaceKey: (key) => replaceSigningKey(prefs, key),
+            ),
+          );
+        },
       ),
     );
   }

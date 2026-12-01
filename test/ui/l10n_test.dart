@@ -68,7 +68,7 @@ void main() {
     expect(find.text('应用名称'), findsOneWidget);
     expect(find.text('网址'), findsOneWidget);
     expect(find.byTooltip('我的应用'), findsOneWidget);
-    expect(find.text('EN'), findsOneWidget);
+    expect(find.byIcon(Icons.language), findsOneWidget);
     await scrollToGenerate(tester);
     expect(find.text('生成'), findsOneWidget);
     expect(find.text('Generate'), findsNothing);
@@ -83,26 +83,72 @@ void main() {
     // Check the top of the form before scrolling: the sliver unmounts it
     // once the Generate button is scrolled into view.
     expect(find.text('App name'), findsOneWidget);
-    expect(find.text('中文'), findsOneWidget);
+    expect(find.byIcon(Icons.language), findsOneWidget);
     expect(find.text('生成'), findsNothing);
     await scrollToGenerate(tester);
     expect(find.text('Generate'), findsOneWidget);
   });
 
-  testWidgets('language toggle switches and persists the choice',
+  testWidgets('language menu switches and persists the choice',
       (tester) async {
     final (prefs, _) = await pumpPage(tester, language: 'zh');
-    await tester.tap(find.text('EN'));
+    await tester.tap(find.byIcon(Icons.language));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('English'));
     await tester.pumpAndSettle();
     await scrollToGenerate(tester);
     expect(find.text('Generate'), findsOneWidget);
     expect(prefs.getString(languagePrefKey), 'en');
 
-    await tester.tap(find.text('中文'));
+    await tester.tap(find.byIcon(Icons.language));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('简体中文'));
     await tester.pumpAndSettle();
     await scrollToGenerate(tester);
     expect(find.text('生成'), findsOneWidget);
     expect(prefs.getString(languagePrefKey), 'zh');
+  });
+
+  test('every language has a translation for every sampled key', () {
+    const keys = [
+      'webKeyNotice',
+      'appName',
+      'generate',
+      'cancel',
+      'ok',
+      'advancedSettings',
+      'deleteApp',
+      'noSavedApps',
+      'switchLanguage',
+      'urlEmpty',
+      'imageNotSupported',
+      'signingKey',
+      'fullscreen',
+    ];
+    for (final language in AppLanguage.values) {
+      final strings = AppStrings(language);
+      for (final key in keys) {
+        final text = strings.t(key);
+        expect(text, isNotEmpty, reason: '$language/$key');
+        expect(text, isNot(key), reason: '$language/$key missing');
+      }
+    }
+  });
+
+  test('fromCode and fromLocale map every language', () {
+    for (final language in AppLanguage.values) {
+      expect(AppLanguage.fromCode(language.name), language);
+      expect(
+        AppLanguage.fromLocale(Locale(language.name)),
+        language,
+      );
+    }
+    expect(AppLanguage.fromCode('xx'), AppLanguage.en);
+    expect(AppLanguage.fromCode(null), AppLanguage.en);
+    expect(
+      AppLanguage.fromLocale(const Locale('xx')),
+      AppLanguage.en,
+    );
   });
 
   testWidgets('advanced settings follow the chosen language',
