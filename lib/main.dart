@@ -2,6 +2,7 @@
 // https://github.com/elvisl8/html2apk
 
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'src/apk_actions.dart';
@@ -39,6 +40,16 @@ class Html2ApkApp extends StatelessWidget {
             supportedLocales: AppLanguage.values.map(
               (l) => Locale(l.name),
             ),
+            // Without these, only English gets MaterialLocalizations
+            // (MaterialApp falls back to DefaultMaterialLocalizations,
+            // which is English-only), so TextField throws
+            // "No MaterialLocalizations found" in every other language
+            // and the form renders blank.
+            localizationsDelegates: const [
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
             theme: ThemeData(
               useMaterial3: true,
               colorSchemeSeed: const Color(0xFF2196F3),
