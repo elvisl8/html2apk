@@ -410,6 +410,7 @@ class _GeneratorPageState extends State<GeneratorPage> {
         title: const Text('html2apk'),
         actions: [
           PopupMenuButton<AppLanguage>(
+            key: const Key('language-menu'),
             icon: const Icon(Icons.language),
             tooltip: strings.t('switchLanguage'),
             enabled: !busy,

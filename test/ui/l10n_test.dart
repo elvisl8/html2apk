@@ -68,7 +68,7 @@ void main() {
     expect(find.text('应用名称'), findsOneWidget);
     expect(find.text('网址'), findsOneWidget);
     expect(find.byTooltip('我的应用'), findsOneWidget);
-    expect(find.byIcon(Icons.language), findsOneWidget);
+    expect(find.byKey(const Key('language-menu')), findsOneWidget);
     await scrollToGenerate(tester);
     expect(find.text('生成'), findsOneWidget);
     expect(find.text('Generate'), findsNothing);
@@ -83,7 +83,7 @@ void main() {
     // Check the top of the form before scrolling: the sliver unmounts it
     // once the Generate button is scrolled into view.
     expect(find.text('App name'), findsOneWidget);
-    expect(find.byIcon(Icons.language), findsOneWidget);
+    expect(find.byKey(const Key('language-menu')), findsOneWidget);
     expect(find.text('生成'), findsNothing);
     await scrollToGenerate(tester);
     expect(find.text('Generate'), findsOneWidget);
@@ -92,7 +92,7 @@ void main() {
   testWidgets('language menu switches and persists the choice',
       (tester) async {
     final (prefs, _) = await pumpPage(tester, language: 'zh');
-    await tester.tap(find.byIcon(Icons.language));
+    await tester.tap(find.byKey(const Key('language-menu')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('English'));
     await tester.pumpAndSettle();
@@ -100,7 +100,7 @@ void main() {
     expect(find.text('Generate'), findsOneWidget);
     expect(prefs.getString(languagePrefKey), 'en');
 
-    await tester.tap(find.byIcon(Icons.language));
+    await tester.tap(find.byKey(const Key('language-menu')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('简体中文'));
     await tester.pumpAndSettle();
